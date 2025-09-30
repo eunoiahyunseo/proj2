@@ -1,6 +1,7 @@
 import torch
 from diffusers import FluxPipeline
 from diffusers.utils import load_image
+device = "cuda" if torch.cuda.is_available() else "cpu"
 
 pipe = FluxPipeline.from_pretrained("black-forest-labs/FLUX.1-dev", torch_dtype=torch.bfloat16)
 pipe.enable_model_cpu_offload() #save some VRAM by offloading the model to CPU. Remove this if you have enough GPU power
@@ -8,6 +9,7 @@ pipe.enable_model_cpu_offload() #save some VRAM by offloading the model to CPU. 
 pipe.load_lora_weights(
     "ali-vilab/In-Context-LoRA", weight_name="film-storyboard.safetensors"
 )
+pipe = pipe.to(device)
 
 prompt = "[MOVIE-SHOTS] In a vibrant festival, \
     [SCENE-1] we find <Leo>, a shy boy, standing at the edge of a bustling carnival, eyes wide with awe at the colorful rides and laughter,\
@@ -33,8 +35,8 @@ prompt_two_prompt = "[MOVIE-SHOTS] In a coding competition, \
 
 image = pipe(
     prompt,
-    height=512,
-    width=512,
+    height=1536,
+    width=1024,
     guidance_scale=3.5,
     num_inference_steps=20,
     max_sequence_length=512,
